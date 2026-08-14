@@ -118,6 +118,28 @@ every fiscal year-end and which aren't.
 **Do not fold FBT Instalments (or an FBT Payable account) into this same
 journal** — see the FBT section below for why.
 
+**Pick one clearing mechanism, never both.** The ATO-Bill-per-quarter
+pattern (above) and the year-end BAS-Clearing journal are two complete
+ways to get the same June-quarter liability onto the balance sheet.
+Using both on the same GST/PAYGW balances double-posts: the 30 June
+journal already zeros `GST collected` / `GST paid` / `PAYGW payable`
+into the clearing account, then the early-July ATO Bill coded to those
+same accounts zeros them again (driving GST collected into a debit /
+"receivable" hole) while the clearing account is left with a stale
+credit that never sees the BPAY. The cash settlement of the Bill is
+real; the leftover clearing-account balance is a paper provision, not
+a second ATO payment.
+
+The normal going-forward choice, once quarterly ATO Bills exist, is to
+**stop the year-end BAS-Clearing journal**. At 30 June the remaining
+GST/PAYGW balances *are* the unpaid June-quarter BAS. Raise the ATO
+Bill when the BAS is lodged (date it 30 June if you want one "ATO
+payable" AP line on the year-end TB; date it early July if you are
+happy showing the liability as GST/PAYGW). Pay the Bill when BPAY
+hits. No clearing account needed. If a stale clearing-account balance
+remains from prior years, write it off against equity — do not recode
+it through GST/PAYGW, which the Bill already cleared.
+
 ## ABN (Australian Business Number)
 
 ABN is a **Country-localization-gated field**, not a standalone universal
