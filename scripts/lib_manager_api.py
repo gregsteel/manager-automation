@@ -53,6 +53,8 @@ FORM_PATHS: dict[str, str] = {
     "purchase": "purchase-invoice-form",
     "sales-invoice": "sales-invoice-form",
     "sales": "sales-invoice-form",
+    "debit-note": "debit-note-form",
+    "credit-note": "credit-note-form",
     "customer": "customer-form",
     "supplier": "supplier-form",
     "bank-account": "bank-or-cash-account-form",
@@ -69,8 +71,11 @@ LIST_PATHS: dict[str, str] = {
     "purchase": "purchase-invoices",
     "sales-invoice": "sales-invoices",
     "sales": "sales-invoices",
+    "debit-note": "debit-notes",
+    "credit-note": "credit-notes",
     "customer": "customers",
     "supplier": "suppliers",
+    "inter-account-transfer": "inter-account-transfers",
 }
 
 
