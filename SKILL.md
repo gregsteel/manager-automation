@@ -25,48 +25,6 @@ Manager-side half. Fork/extend it the same way as any skill — if you learn
 something new and durable about Manager, add it here, not into a
 project's own instance-only docs.
 
-## Complementary tool: `manager-mcp`
-
-[`flumpiey/manager-mcp`](https://github.com/flumpiey/manager-mcp) is an
-MCP server exposing Manager as scoped, natural-language tools
-(`issue_sales_invoice`, `record_customer_payment`, `transfer_between_accounts`,
-etc.) — read-only by default, opt-in write/delete scopes, and a hard
-denylist on access tokens, chart-of-accounts forms, and tax/currency
-minting. **Prefer it for routine, human-initiated, single-transaction
-bookkeeping** (record a payment, issue an invoice) — its scoping and
-precondition checks are a real safety upgrade over hand-rolled API calls
-for that use case. It is not a substitute for anything in this skill that
-touches what its denylist blocks (COA, tax codes) or for bulk/scripted
-operations across many records — reach for direct API access (below) for
-those. Note: it ships its own skill also named `manager-accounting` —
-distinct from (and not a replacement for) the CLI-based
-`mprokopov/manager-ai-skills` one referenced below; don't confuse the two
-if both come up.
-
-**Not installed by default — set up on demand, torn down after.** This
-repo does not keep `manager-mcp` registered as a standing MCP server; it's
-brought up only for the routine bookkeeping task that needs it.
-
-- **Recognizing when it's needed**: a routine, human-initiated,
-  single-transaction bookkeeping ask (record a payment, issue an invoice,
-  transfer between accounts) outside an active migration or bulk-fix
-  session — the case above already says to prefer it for.
-- **If its tools aren't present in the current session**, don't silently
-  fall back to hand-rolled API calls for that routine task. Tell the user
-  it needs `manager-mcp` registered and ask whether to (1) set it up now
-  (clone/install it, register it — e.g. `claude mcp add` or an
-  `.mcp.json` entry — pointing at this repo's `.env`
-  `MANAGER_API_URL`/`MANAGER_API_KEY`, scoped to the minimum read/write it
-  needs), (2) do it themselves, or (3) skip it and use direct API access
-  for this one case instead. Don't install or register it without that
-  confirmation — it's a standing server process and config change, not a
-  reversible-in-place edit.
-- **When the task that needed it is done**, tear the registration back
-  down (e.g. `claude mcp remove`, or drop the `.mcp.json` entry) rather
-  than leaving it registered indefinitely — this repo's default is off
-  unless a task is actively using it. Say so before removing it, in case
-  the user wants it left up for further routine work in the same session.
-
 ## Dependency: Manager.io API CLI (do not duplicate)
 
 For quick reads/spot-checks (not bulk writes), the `manager-accounting`
@@ -173,8 +131,6 @@ when it was discovered on a particular project.
 
 ## Agent habits
 
-- Prefer `manager-mcp`'s scoped task tools for routine, single-transaction bookkeeping; reach for direct `lib_manager_api.py` calls for bulk/scripted operations or anything the MCP server's denylist blocks.
-- `manager-mcp` is set up and torn down per task, not left standing — see "Complementary tool" above for when to prompt the user to register it and when to remove it again once the task's done.
 - For GUID lookup / aged reports: **manager-accounting** CLI; for bulk writes: **lib_manager_api**.
 - **Reports/dashboards stay local — do not publish them as claude.ai Artifacts** unless explicitly asked. Write self-contained HTML and open it locally instead. Build any such dashboard as a reusable generator script, not a hand-edited file. A dashboard built around one company's specific accounts/suppliers (e.g. a director-advance reconciliation) is project-instance content, not skill content — see the host project's own `docs/`/`scripts/`, not here.
 - **A script in this skill's own `scripts/` is the single canonical copy** — a host project that wants to run it should get there via a **symlink** (`project/scripts/<name>.py -> ../.claude/skills/manager-automation/scripts/<name>.py`), never a hand-copied duplicate. A duplicate drifts (found 2026-08-06: `lib_manager_api.py` and `backup_manager_business.py` had each been copied into a project's `scripts/` and hand-edited independently — one copy silently missing a portability fix the other had). `lib_manager_api.py` specifically resolves `.env` by searching upward from the current working directory (not from its own file location) exactly so it keeps working correctly when symlinked into any project, as long as scripts are invoked with the project root as the working directory.
